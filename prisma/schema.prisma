@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+
+  audits    Audit[]
+
+  createdAt DateTime @default(now())
+}
+
+model Audit {
+  id              String   @id @default(cuid())
+
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id])
+
+  totalMonthly    Float
+  totalSavings    Float
+  annualSavings   Float
+
+  summary         String?
+
+  isPublic        Boolean  @default(true)
+  publicSlug      String   @unique
+
+  createdAt       DateTime @default(now())
+
+  tools           AuditTool[]
+}
+
+model AuditTool {
+  id              String  @id @default(cuid())
+
+  auditId         String
+  audit           Audit   @relation(fields: [auditId], references: [id])
+
+  toolName        String
+  currentPlan     String
+  recommendedPlan String
+
+  monthlySpend    Float
+  savings         Float
+
+  reasoning       String
+}
+model Lead {
+  id          String   @id @default(cuid())
+
+  email       String
+  companyName String?
+  role        String?
+  teamSize    Int?
+
+  auditId     String?
+
+  createdAt   DateTime @default(now())
+}
