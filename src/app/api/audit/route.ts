@@ -5,12 +5,18 @@ import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 
 import { generateAudit } from "@/lib/audit/auditEngine";
+import generateSummary from "@/lib/ai/generateSummary";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
 
     const result = generateAudit(body.tools);
+
+    const summary = await generateSummary(
+  result.recommendations,
+  result.totalSavings
+);
 
     const slug = randomUUID().slice(0, 8);
 
@@ -27,6 +33,7 @@ export async function POST(req: Request) {
 
   annualSavings:
     result.annualSavings,
+    summary:summary,
 
   tools: {
     create:
@@ -71,6 +78,8 @@ export async function POST(req: Request) {
 
       slug:
         savedAudit.publicSlug,
+
+        summary: savedAudit.summary,
     });
 
   } catch (error) {

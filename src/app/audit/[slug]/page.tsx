@@ -11,12 +11,65 @@ import {
   TrendingUp,
   Sparkles,
 } from "lucide-react";
-
+import LeadCapture from "@/components/audit/LeadCapture";
 type Props = {
   params: Promise<{
     slug: string;
   }>;
 };
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+
+  const { slug } = await params;
+
+  const audit = await prisma.audit.findUnique({
+    where: {
+      publicSlug: slug,
+    },
+  });
+
+  if (!audit) {
+    return {
+      title: "Audit Not Found",
+    };
+  }
+
+  return {
+    title: `Save $${audit.annualSavings}/year on AI tools`,
+
+    description:
+      "AI spend optimization report generated with BudgetLM.",
+
+    openGraph: {
+      title: `Potential Savings: $${audit.annualSavings}/year`,
+
+      description:
+        "Discover hidden savings across your AI stack.",
+
+      images: [
+        "/og-image.png",
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+
+      title: `Save $${audit.annualSavings}/year on AI tools`,
+
+      description:
+        "AI spend audit generated with BudgetLM.",
+
+      images: [
+        "/og-image.png",
+      ],
+    },
+  };
+}
 
 export default async function AuditReportPage({
   params,
@@ -137,6 +190,22 @@ export default async function AuditReportPage({
             </Card>
           ))}
         </div>
+
+      <LeadCapture auditId={audit.id} />
+
+        <Card className="rounded-3xl shadow-sm mb-10">
+  <CardHeader>
+    <CardTitle>
+      AI Generated Summary
+    </CardTitle>
+  </CardHeader>
+
+  <CardContent>
+    <p className="text-muted-foreground leading-relaxed text-lg">
+      {audit.summary}
+    </p>
+  </CardContent>
+</Card>
 
       </div>
     </main>
